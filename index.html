@@ -283,6 +283,13 @@
     .note-icon-hidden { display: none; }
     .note-icon path, .note-icon rect { stroke: currentColor; }
 
+    .exercise-actions {
+      display: flex;
+      flex: 0 0 auto;
+      align-items: center;
+      gap: 10px;
+    }
+
     label.field-label {
       display: block;
       margin: 0 0 5px;
@@ -356,7 +363,20 @@
       .workout { padding: 12px; }
       .workout-heading { flex-direction: column; align-items: flex-start; }
       .completion { font-size: .9rem; }
-      .exercise-row { gap: 8px; padding: 8px 0; }
+      .exercise-row {
+        display: grid;
+        grid-template-columns: 24px minmax(0, 1fr);
+        grid-template-areas:
+          "completion exercise"
+          ". actions";
+        align-items: start;
+        gap: 8px;
+        padding: 8px 0;
+      }
+      .exercise-row > .completion { grid-area: completion; align-self: center; }
+      .exercise { grid-area: exercise; width: 100%; }
+      .exercise-actions { grid-area: actions; justify-self: end; gap: 8px; }
+      .note-indicator, .exercise-edit-toggle { width: 44px; height: 44px; min-height: 44px; }
       .exercise-toggle {
         grid-template-columns: minmax(0, 1fr) 18px;
         grid-template-rows: auto auto;
@@ -734,8 +754,11 @@
               editor.hidden = !open;
               editToggle.setAttribute("aria-expanded", String(open));
             });
+            const actions = document.createElement("div");
+            actions.className = "exercise-actions";
+            actions.append(noteIndicator, editToggle);
             details.append(toggle, panel, editor);
-            row.append(details, noteIndicator, editToggle);
+            row.append(details, actions);
             list.append(row);
           });
           workout.append(list);
