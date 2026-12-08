@@ -343,7 +343,7 @@
     .reference ul { padding-left: 22px; }
 
     @media (max-width: 620px) {
-      main { width: min(100% - 16px, var(--mobile-content-width, 980px)); margin: 10px auto; }
+      main { width: min(100% - 8px, var(--mobile-content-width, 980px)); margin: 8px auto; }
       .topbar {
         gap: 10px;
         padding: max(8px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) 8px max(12px, env(safe-area-inset-left));
@@ -359,10 +359,14 @@
       .nav-control select { width: 100%; min-width: 0; min-height: 44px; padding: 5px 24px 5px 8px; }
       .settings { align-self: end; }
       .gear-button { width: 44px; min-height: 44px; }
-      .intro, .week, .reference { padding: 16px; }
-      .workout { padding: 12px; }
-      .workout-heading { flex-direction: column; align-items: flex-start; }
-      .completion { font-size: .9rem; }
+      .intro, .week, .reference { padding: 12px; }
+      .workout { padding: 10px; }
+      .week-heading, .workout-heading { flex-direction: row; align-items: flex-start; gap: 8px; }
+      .week-heading > div:first-child, .workout-heading h3 { flex: 1; min-width: 0; }
+      .week-heading h2 { font-size: 1.2rem; }
+      .week-heading .phase { margin: 4px 0 12px; font-size: .85rem; }
+      .workout-heading h3 { font-size: 1rem; }
+      .completion { gap: 5px; font-size: .78rem; }
       .exercise-row {
         display: grid;
         grid-template-columns: 24px minmax(0, 1fr);
@@ -370,24 +374,23 @@
           "completion exercise"
           ". actions";
         align-items: start;
-        gap: 8px;
-        padding: 8px 0;
+        gap: 4px 8px;
+        padding: 6px 0;
       }
       .exercise-row > .completion { grid-area: completion; align-self: center; }
       .exercise { grid-area: exercise; width: 100%; }
       .exercise-actions { grid-area: actions; justify-self: end; gap: 8px; }
-      .note-indicator, .exercise-edit-toggle { width: 44px; height: 44px; min-height: 44px; }
       .exercise-toggle {
-        grid-template-columns: minmax(0, 1fr) 18px;
-        grid-template-rows: auto auto;
-        gap: 2px 8px;
-        padding: 8px;
+        grid-template-columns: minmax(0, 1.3fr) minmax(82px, .9fr) 14px;
+        gap: 4px;
+        padding: 6px;
+        font-size: .88rem;
+        min-height: 38px;
       }
-      .exercise-name { grid-column: 1; grid-row: 1; overflow-wrap: anywhere; }
-      .exercise-target { grid-column: 1; grid-row: 2; font-size: .85rem; text-align: left; }
-      .chevron { grid-column: 2; grid-row: 1 / span 2; align-self: center; }
+      .exercise-name { overflow-wrap: anywhere; }
+      .exercise-target { font-size: .75rem; overflow-wrap: anywhere; text-align: right; }
+      .note-indicator, .exercise-edit-toggle { width: 36px; min-height: 36px; height: 36px; }
       .exercise-notes { padding-left: 12px; }
-      .week-heading { flex-direction: column; }
       .exercise-editor { grid-template-columns: 1fr 1fr; }
       .exercise-editor .edit-name, .exercise-editor .edit-reps { grid-column: 1 / -1; }
       .exercise-editor .edit-scope { grid-column: 1 / -1; }
