@@ -354,10 +354,18 @@
       .gear-button { width: 44px; min-height: 44px; }
       .intro, .week, .reference { padding: 16px; }
       .workout { padding: 12px; }
-      .workout-heading { align-items: flex-start; }
+      .workout-heading { flex-direction: column; align-items: flex-start; }
       .completion { font-size: .9rem; }
-      .exercise-toggle { grid-template-columns: minmax(0, 1fr) minmax(80px, 42%) 18px; gap: 8px; }
-      .exercise-target { font-size: .85rem; }
+      .exercise-row { gap: 8px; padding: 8px 0; }
+      .exercise-toggle {
+        grid-template-columns: minmax(0, 1fr) 18px;
+        grid-template-rows: auto auto;
+        gap: 2px 8px;
+        padding: 8px;
+      }
+      .exercise-name { grid-column: 1; grid-row: 1; overflow-wrap: anywhere; }
+      .exercise-target { grid-column: 1; grid-row: 2; font-size: .85rem; text-align: left; }
+      .chevron { grid-column: 2; grid-row: 1 / span 2; align-self: center; }
       .exercise-notes { padding-left: 12px; }
       .week-heading { flex-direction: column; }
       .exercise-editor { grid-template-columns: 1fr 1fr; }
