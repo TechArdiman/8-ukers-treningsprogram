@@ -179,9 +179,9 @@
     .exercise { flex: 1; min-width: 0; }
 
     .exercise-toggle {
-      display: flex;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(190px, .7fr) 18px;
       align-items: center;
-      justify-content: space-between;
       gap: 14px;
       width: 100%;
       min-width: 0;
@@ -200,8 +200,8 @@
       border-color: var(--line);
     }
 
-    .exercise-name { font-weight: 650; }
-    .exercise-target { color: var(--muted); font-size: .92rem; white-space: nowrap; }
+    .exercise-name { min-width: 0; font-weight: 650; }
+    .exercise-target { color: var(--muted); font-size: .92rem; text-align: right; }
     .chevron { color: var(--accent); font-size: 1.15rem; }
     .exercise-notes {
       padding: 12px 10px 14px 43px;
@@ -265,14 +265,20 @@
     }
 
     .note-indicator {
-      display: inline-flex;
+      display: grid;
       flex: 0 0 auto;
-      align-items: center;
+      width: 36px;
+      height: 36px;
+      place-items: center;
       color: var(--accent);
+      background: var(--soft);
+      border: 1px solid var(--line);
+      border-radius: 7px;
     }
 
-    .note-indicator[hidden] { display: none; }
+    .note-indicator:not(.has-note) { color: var(--muted); }
     .note-icon { width: 20px; height: 20px; }
+    .note-icon-hidden { display: none; }
     .note-icon path, .note-icon rect { stroke: currentColor; }
 
     label.field-label {
@@ -308,6 +314,20 @@
     }
 
     .week-notes textarea { min-height: 110px; }
+    .notes-summary {
+      padding: 16px 20px;
+      margin-bottom: 20px;
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      box-shadow: 0 2px 8px #18364a0c;
+    }
+
+    .notes-summary summary { color: var(--ink); font-weight: 700; cursor: pointer; }
+    .summary-day { margin-top: 14px; }
+    .summary-day h3 { margin-bottom: 5px; font-size: 1rem; }
+    .summary-day ul { margin: 0; padding-left: 22px; }
+    .summary-day li { margin: 3px 0; overflow-wrap: anywhere; }
     .reference summary { color: var(--ink); font-weight: 700; cursor: pointer; }
     .reference h2 { margin: 14px 0 12px; }
     .reference h3 { margin-top: 18px; }
@@ -320,7 +340,8 @@
       .workout { padding: 12px; }
       .workout-heading { align-items: flex-start; }
       .completion { font-size: .9rem; }
-      .exercise-target { white-space: normal; text-align: right; }
+      .exercise-toggle { grid-template-columns: minmax(0, 1fr) minmax(80px, 42%) 18px; gap: 8px; }
+      .exercise-target { font-size: .85rem; }
       .exercise-notes { padding-left: 12px; }
       .week-heading { flex-direction: column; }
       .exercise-editor { grid-template-columns: 1fr 1fr; }
@@ -357,6 +378,11 @@
     </header>
 
     <div id="program"></div>
+
+    <details class="notes-summary" id="notes-summary">
+      <summary id="notes-summary-title">Oppsummering av notater</summary>
+      <div id="notes-summary-content"></div>
+    </details>
 
     <details class="reference">
       <summary>Progresjon, praktiske råd og sikkerhet</summary>
@@ -530,15 +556,15 @@
             info.textContent = `${sets} sett · ${reps}`;
             const noteIndicator = document.createElement("span");
             noteIndicator.className = "note-indicator";
-            noteIndicator.hidden = true;
             noteIndicator.dataset.noteId = `note_${key}_notes`;
-            noteIndicator.setAttribute("aria-label", "Notat skrevet for denne øvelsen");
-            noteIndicator.title = "Du har skrevet et notat for denne øvelsen";
-            noteIndicator.setAttribute("aria-hidden", "true");
+            noteIndicator.setAttribute("role", "img");
+            noteIndicator.setAttribute("aria-label", "Ingen notater");
+            noteIndicator.title = "Ingen notater";
             const noteIcon = document.createElementNS("http://www.w3.org/2000/svg", "svg");
             noteIcon.setAttribute("class", "note-icon");
             noteIcon.setAttribute("viewBox", "0 0 24 24");
             noteIcon.setAttribute("aria-hidden", "true");
+            noteIcon.classList.add("note-icon-hidden");
             const iconFrame = document.createElementNS("http://www.w3.org/2000/svg", "rect");
             iconFrame.setAttribute("x", "4");
             iconFrame.setAttribute("y", "2.5");
@@ -558,7 +584,7 @@
             chevron.className = "chevron";
             chevron.setAttribute("aria-hidden", "true");
             chevron.textContent = "⌄";
-            toggle.append(name, info, noteIndicator, chevron);
+            toggle.append(name, info, chevron);
 
             const panel = document.createElement("div");
             panel.className = "exercise-notes";
@@ -667,7 +693,7 @@
               editToggle.setAttribute("aria-expanded", String(open));
             });
             details.append(toggle, panel, editor);
-            row.append(details, editToggle);
+            row.append(details, noteIndicator, editToggle);
             list.append(row);
           });
           workout.append(list);
@@ -695,13 +721,18 @@
         section.hidden = section.dataset.week !== String(week);
       });
       document.getElementById("week-select").value = String(week);
+      updateNotesSummary();
       if (save) saveSettings();
     }
 
     function updateNoteIndicators() {
       document.querySelectorAll("[data-note-id]").forEach((indicator) => {
         const field = document.getElementById(indicator.dataset.noteId);
-        indicator.hidden = !field || !field.value.trim();
+        const hasNote = Boolean(field && field.value.trim());
+        indicator.classList.toggle("has-note", hasNote);
+        indicator.querySelector(".note-icon").classList.toggle("note-icon-hidden", !hasNote);
+        indicator.setAttribute("aria-label", hasNote ? "Notater skrevet" : "Ingen notater");
+        indicator.title = hasNote ? "Du har skrevet et notat for denne øvelsen" : "Ingen notater";
       });
     }
 
@@ -716,6 +747,51 @@
         const noteLabel = row.querySelector(".exercise-notes .field-label");
         noteLabel.textContent = `Notater for ${name || "øvelsen"}`;
       });
+      updateNotesSummary();
+    }
+
+    function appendSummaryItem(list, label, value) {
+      const item = document.createElement("li");
+      const heading = document.createElement("strong");
+      heading.textContent = `${label}: `;
+      item.append(heading, document.createTextNode(value));
+      list.append(item);
+    }
+
+    function updateNotesSummary() {
+      const week = document.getElementById("week-select").value || "1";
+      const summaryTitle = document.getElementById("notes-summary-title");
+      const summaryContent = document.getElementById("notes-summary-content");
+      const weekSection = document.querySelector(`.week[data-week="${week}"]`);
+      summaryTitle.textContent = `Oppsummering av notater – uke ${week}`;
+      summaryContent.replaceChildren();
+
+      weekSection.querySelectorAll(".workout").forEach((workout, index) => {
+        const day = document.createElement("section");
+        day.className = "summary-day";
+        const title = document.createElement("h3");
+        title.textContent = `Dag ${index + 1}:`;
+        const list = document.createElement("ul");
+        workout.querySelectorAll(".exercise-row").forEach((row) => {
+          const note = row.querySelector(".exercise-notes textarea").value.trim();
+          if (note) appendSummaryItem(list, row.querySelector(".exercise-name").textContent, note);
+        });
+        const workoutNote = workout.querySelector(".day-notes textarea").value.trim();
+        if (workoutNote) appendSummaryItem(list, "Notater for økten", workoutNote);
+        if (!list.children.length) appendSummaryItem(list, "Notater", "Ingen notater skrevet.");
+        day.append(title, list);
+        summaryContent.append(day);
+      });
+
+      const weeklyNote = weekSection.querySelector(".week-notes textarea").value.trim();
+      const weekly = document.createElement("section");
+      weekly.className = "summary-day";
+      const weeklyTitle = document.createElement("h3");
+      weeklyTitle.textContent = "Ukens notater";
+      const weeklyList = document.createElement("ul");
+      appendSummaryItem(weeklyList, "Oppsummering", weeklyNote || "Ingen notater skrevet.");
+      weekly.append(weeklyTitle, weeklyList);
+      summaryContent.append(weekly);
     }
 
     function saveSettings() {
@@ -798,6 +874,7 @@
     });
     document.addEventListener("input", saveProgress);
     document.addEventListener("input", updateNoteIndicators);
+    document.addEventListener("input", updateNotesSummary);
     document.addEventListener("change", saveProgress);
   </script>
 </body>
