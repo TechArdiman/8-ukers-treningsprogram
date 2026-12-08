@@ -176,12 +176,15 @@
       border-top: 1px solid var(--row-line);
     }
 
+    .exercise { flex: 1; min-width: 0; }
+
     .exercise-toggle {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 14px;
       width: 100%;
+      min-width: 0;
       padding: 8px 10px;
       color: var(--ink);
       text-align: left;
@@ -206,6 +209,59 @@
       border: 1px solid var(--line);
       border-top: 0;
       border-radius: 0 0 7px 7px;
+    }
+
+    .exercise-edit-toggle {
+      flex: 0 0 auto;
+      width: 36px;
+      min-height: 36px;
+      color: var(--accent);
+      background: var(--soft);
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      font: inherit;
+      font-size: 1.15rem;
+      cursor: pointer;
+    }
+
+    .exercise-editor {
+      display: grid;
+      grid-template-columns: minmax(150px, 1.4fr) minmax(80px, .55fr) minmax(140px, 1fr);
+      gap: 10px;
+      padding: 14px;
+      margin-top: 8px;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 7px;
+    }
+
+    .exercise-editor[hidden] { display: none; }
+    .exercise-editor label { display: grid; gap: 5px; color: var(--ink); font-size: .88rem; font-weight: 650; }
+    .exercise-editor input, .exercise-editor select {
+      width: 100%;
+      min-height: 38px;
+      padding: 6px 8px;
+      color: var(--text);
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      font: inherit;
+    }
+
+    .exercise-editor .edit-scope { grid-column: 1 / 3; }
+    .exercise-save {
+      grid-column: 3;
+      justify-self: end;
+      align-self: end;
+      min-height: 38px;
+      padding: 6px 12px;
+      color: var(--paper);
+      background: var(--accent);
+      border: 0;
+      border-radius: 6px;
+      font: inherit;
+      font-weight: 650;
+      cursor: pointer;
     }
 
     .note-indicator {
@@ -267,6 +323,10 @@
       .exercise-target { white-space: normal; text-align: right; }
       .exercise-notes { padding-left: 12px; }
       .week-heading { flex-direction: column; }
+      .exercise-editor { grid-template-columns: 1fr 1fr; }
+      .exercise-editor .edit-name, .exercise-editor .edit-reps { grid-column: 1 / -1; }
+      .exercise-editor .edit-scope { grid-column: 1 / -1; }
+      .exercise-save { grid-column: 1 / -1; }
     }
   </style>
 </head>
@@ -332,34 +392,34 @@
       {
         title: "Dag 1 - Rygg, korsrygg og stabilitet",
         exercises: [
-          ["Chest Supported Row", "3 sett · 10–12"],
-          ["Lat Pulldown", "3 sett · 10–12"],
-          ["Bird Dog", "2 sett · 8 per side"],
-          ["Side Plank", "2 sett · 20–40 sek per side"],
-          ["Modified Curl-Up", "2 sett · 6 per side"],
-          ["Pallof Press", "2 sett · 10 per side"]
+          ["Chest Supported Row", "3", "10–12"],
+          ["Lat Pulldown", "3", "10–12"],
+          ["Bird Dog", "2", "8 per side"],
+          ["Side Plank", "2", "20–40 sek per side"],
+          ["Modified Curl-Up", "2", "6 per side"],
+          ["Pallof Press", "2", "10 per side"]
         ]
       },
       {
         title: "Dag 2 - Bein, hofter og bakside",
         exercises: [
-          ["Goblet Squat", "3 sett · 10–12"],
-          ["Bulgarian Split Squat", "3 sett · 8 per bein"],
-          ["Hip Thrust", "3 sett · 10–12"],
-          ["Seated Leg Curl", "3 sett · 12–15"],
-          ["Standing Calf Raises", "3 sett · 15–20"],
-          ["Tibialis Raises", "2 sett · 15–20"]
+          ["Goblet Squat", "3", "10–12"],
+          ["Bulgarian Split Squat", "3", "8 per bein"],
+          ["Hip Thrust", "3", "10–12"],
+          ["Seated Leg Curl", "3", "12–15"],
+          ["Standing Calf Raises", "3", "15–20"],
+          ["Tibialis Raises", "2", "15–20"]
         ]
       },
       {
         title: "Dag 3 - Calisthenics og funksjonell styrke",
         exercises: [
-          ["Pull-ups", "3 sett · 5–8"],
-          ["Push-ups", "3 sett · 10–15"],
-          ["Hanging Knee Raises", "2 sett · 8–12"],
-          ["Inverted Rows", "3 sett · 8–12"],
-          ["Farmer's Walk", "3 sett · 30 meter"],
-          ["Suitcase Carry", "2 sett · 20 meter per side"]
+          ["Pull-ups", "3", "5–8"],
+          ["Push-ups", "3", "10–15"],
+          ["Hanging Knee Raises", "2", "8–12"],
+          ["Inverted Rows", "3", "8–12"],
+          ["Farmer's Walk", "3", "30 meter"],
+          ["Suitcase Carry", "2", "20 meter per side"]
         ]
       }
     ];
@@ -446,11 +506,12 @@
 
           const list = document.createElement("div");
           list.className = "exercise-list";
-          session.exercises.forEach(([exerciseName, target], exerciseIndex) => {
+          session.exercises.forEach(([exerciseName, sets, reps], exerciseIndex) => {
             const exercise = exerciseIndex + 1;
             const key = makeKey("week", week, "day", day, "exercise", exercise);
             const row = document.createElement("div");
             row.className = "exercise-row";
+            row.dataset.exerciseSlot = `${day}_${exercise}`;
             addCheckbox(row, `${key}_complete`, "");
 
             const details = document.createElement("div");
@@ -466,7 +527,7 @@
             name.textContent = exerciseName;
             const info = document.createElement("span");
             info.className = "exercise-target";
-            info.textContent = target;
+            info.textContent = `${sets} sett · ${reps}`;
             const noteIndicator = document.createElement("span");
             noteIndicator.className = "note-indicator";
             noteIndicator.hidden = true;
@@ -510,8 +571,103 @@
               panel.hidden = !open;
               chevron.textContent = open ? "⌃" : "⌄";
             });
-            details.append(toggle, panel);
-            row.append(details);
+
+            const editorId = `editor_${key}`;
+            const editor = document.createElement("div");
+            editor.className = "exercise-editor";
+            editor.id = editorId;
+            editor.hidden = true;
+
+            const nameLabel = document.createElement("label");
+            nameLabel.className = "edit-name";
+            nameLabel.append("Øvelsesnavn");
+            const editName = document.createElement("input");
+            editName.type = "text";
+            editName.required = true;
+            editName.maxLength = 80;
+            editName.value = exerciseName;
+            editName.dataset.key = `${key}_name`;
+            editName.dataset.editField = "name";
+            nameLabel.append(editName);
+
+            const setsLabel = document.createElement("label");
+            setsLabel.append("Antall sett");
+            const editSets = document.createElement("input");
+            editSets.type = "number";
+            editSets.required = true;
+            editSets.min = "1";
+            editSets.step = "1";
+            editSets.value = sets;
+            editSets.dataset.key = `${key}_sets`;
+            editSets.dataset.editField = "sets";
+            setsLabel.append(editSets);
+
+            const repsLabel = document.createElement("label");
+            repsLabel.className = "edit-reps";
+            repsLabel.append("Repetisjoner / distanse");
+            const editReps = document.createElement("input");
+            editReps.type = "text";
+            editReps.required = true;
+            editReps.maxLength = 60;
+            editReps.value = reps;
+            editReps.dataset.key = `${key}_reps`;
+            editReps.dataset.editField = "reps";
+            repsLabel.append(editReps);
+
+            const scopeLabel = document.createElement("label");
+            scopeLabel.className = "edit-scope";
+            scopeLabel.append("Bruk endringen på");
+            const scopeSelect = document.createElement("select");
+            const thisWeekOption = document.createElement("option");
+            thisWeekOption.value = "week";
+            thisWeekOption.textContent = "Denne uka";
+            const allWeeksOption = document.createElement("option");
+            allWeeksOption.value = "all";
+            allWeeksOption.textContent = "Alle ukene";
+            scopeSelect.append(thisWeekOption, allWeeksOption);
+            scopeLabel.append(scopeSelect);
+
+            const saveButton = document.createElement("button");
+            saveButton.type = "button";
+            saveButton.className = "exercise-save";
+            saveButton.textContent = "Lagre øvelse";
+            saveButton.addEventListener("click", () => {
+              if (![editName, editSets, editReps].every(field => field.reportValidity())) return;
+              const updates = {
+                name: editName.value.trim(),
+                sets: editSets.value,
+                reps: editReps.value.trim()
+              };
+              const targets = scopeSelect.value === "all"
+                ? Array.from(document.querySelectorAll(`.exercise-row[data-exercise-slot="${row.dataset.exerciseSlot}"]`))
+                : [row];
+              targets.forEach(target => {
+                Object.entries(updates).forEach(([field, value]) => {
+                  target.querySelector(`[data-edit-field="${field}"]`).value = value;
+                });
+              });
+              saveProgress();
+              updateExerciseLabels();
+              editor.hidden = true;
+              editToggle.setAttribute("aria-expanded", "false");
+            });
+
+            editor.append(nameLabel, setsLabel, repsLabel, scopeLabel, saveButton);
+            const editToggle = document.createElement("button");
+            editToggle.type = "button";
+            editToggle.className = "exercise-edit-toggle";
+            editToggle.textContent = "✎";
+            editToggle.title = "Rediger øvelse";
+            editToggle.setAttribute("aria-label", `Rediger ${exerciseName}`);
+            editToggle.setAttribute("aria-expanded", "false");
+            editToggle.setAttribute("aria-controls", editorId);
+            editToggle.addEventListener("click", () => {
+              const open = editor.hidden;
+              editor.hidden = !open;
+              editToggle.setAttribute("aria-expanded", String(open));
+            });
+            details.append(toggle, panel, editor);
+            row.append(details, editToggle);
             list.append(row);
           });
           workout.append(list);
@@ -546,6 +702,19 @@
       document.querySelectorAll("[data-note-id]").forEach((indicator) => {
         const field = document.getElementById(indicator.dataset.noteId);
         indicator.hidden = !field || !field.value.trim();
+      });
+    }
+
+    function updateExerciseLabels() {
+      document.querySelectorAll(".exercise-row[data-exercise-slot]").forEach((row) => {
+        const name = row.querySelector('[data-edit-field="name"]').value.trim();
+        const sets = row.querySelector('[data-edit-field="sets"]').value;
+        const reps = row.querySelector('[data-edit-field="reps"]').value.trim();
+        row.querySelector(".exercise-name").textContent = name || "Øvelse uten navn";
+        row.querySelector(".exercise-target").textContent = `${sets} sett · ${reps}`;
+        row.querySelector(".exercise-edit-toggle").setAttribute("aria-label", `Rediger ${name || "øvelse"}`);
+        const noteLabel = row.querySelector(".exercise-notes .field-label");
+        noteLabel.textContent = `Notater for ${name || "øvelsen"}`;
       });
     }
 
@@ -611,6 +780,7 @@
     renderProgram();
     restoreProgress();
     restoreSettings();
+    updateExerciseLabels();
     updateNoteIndicators();
     document.getElementById("week-select").addEventListener("change", (event) => {
       selectWeek(event.target.value);
