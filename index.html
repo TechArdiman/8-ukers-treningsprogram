@@ -593,6 +593,14 @@
             addNotes(panel, `${key}_notes`, `Notater for ${exerciseName}`, "");
             toggle.addEventListener("click", () => {
               const open = toggle.getAttribute("aria-expanded") !== "true";
+              document.querySelectorAll('.exercise-toggle[aria-expanded="true"]').forEach((openToggle) => {
+                if (openToggle === toggle) return;
+                openToggle.setAttribute("aria-expanded", "false");
+                const openPanel = document.getElementById(openToggle.getAttribute("aria-controls"));
+                if (openPanel) openPanel.hidden = true;
+                const openChevron = openToggle.querySelector(".chevron");
+                if (openChevron) openChevron.textContent = "⌄";
+              });
               toggle.setAttribute("aria-expanded", String(open));
               panel.hidden = !open;
               chevron.textContent = open ? "⌃" : "⌄";
