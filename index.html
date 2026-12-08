@@ -86,7 +86,8 @@
     }
 
     main {
-      width: min(100% - 28px, var(--content-width, 980px));
+      width: min(100% - 28px, 980px);
+      max-width: 980px;
       margin: 20px auto;
     }
 
@@ -335,7 +336,7 @@
     .reference ul { padding-left: 22px; }
 
     @media (max-width: 620px) {
-      main { width: min(100% - 16px, var(--content-width, 980px)); margin: 10px auto; }
+      main { width: min(100% - 16px, var(--mobile-content-width, 980px)); margin: 10px auto; }
       .topbar {
         gap: 10px;
         padding: max(8px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) 8px max(12px, env(safe-area-inset-left));
@@ -374,14 +375,12 @@
         <select id="week-select" aria-label="Velg treningsuke"></select>
       </div>
       <div class="nav-control">
-        <label for="reading-width-select">Lesebredde</label>
-        <select id="reading-width-select" aria-label="Velg lesebredde">
+        <label for="reading-width-select">Lesebredde mobil</label>
+        <select id="reading-width-select" aria-label="Velg lesebredde for mobil">
           <option value="auto">Automatisk</option>
-          <option value="320">320 px</option>
-          <option value="360">360 px</option>
-          <option value="390">390 px</option>
-          <option value="430">430 px</option>
-          <option value="980">Desktop (980 px)</option>
+          <option value="80">Smal (80 %)</option>
+          <option value="85">Medium (85 %)</option>
+          <option value="90">Bred (90 %)</option>
         </select>
       </div>
     </div>
@@ -843,22 +842,27 @@
       }
     }
 
+    function applyReadingWidth(value) {
+      const widths = { auto: "980px", "80": "80%", "85": "85%", "90": "90%" };
+      document.documentElement.style.setProperty("--mobile-content-width", widths[value] || widths.auto);
+    }
+
     function restoreSettings() {
       try {
         const settings = JSON.parse(localStorage.getItem("workout-tracker-ui-v1") || "{}");
         const week = Number(settings.week);
         const selectedWeek = Number.isInteger(week) && week >= 1 && week <= 8 ? week : 1;
-        const validWidths = ["auto", "320", "360", "390", "430", "980"];
+        const validWidths = ["auto", "80", "85", "90"];
         const readingWidth = validWidths.includes(String(settings.readingWidth)) ? String(settings.readingWidth) : "auto";
         const darkMode = settings.darkMode === true;
         document.getElementById("reading-width-select").value = readingWidth;
-        document.documentElement.style.setProperty("--content-width", readingWidth === "auto" ? "980px" : `${readingWidth}px`);
+        applyReadingWidth(readingWidth);
         document.getElementById("dark-mode-toggle").checked = darkMode;
         document.documentElement.dataset.theme = darkMode ? "dark" : "light";
         selectWeek(selectedWeek, false);
       } catch (error) {
         document.getElementById("reading-width-select").value = "auto";
-        document.documentElement.style.setProperty("--content-width", "980px");
+        applyReadingWidth("auto");
         document.documentElement.dataset.theme = "light";
         selectWeek(1, false);
       }
@@ -905,7 +909,7 @@
     });
     document.getElementById("reading-width-select").addEventListener("change", (event) => {
       const width = event.target.value;
-      document.documentElement.style.setProperty("--content-width", width === "auto" ? "980px" : `${width}px`);
+      applyReadingWidth(width);
       saveSettings();
     });
     const darkModeToggle = document.getElementById("dark-mode-toggle");
