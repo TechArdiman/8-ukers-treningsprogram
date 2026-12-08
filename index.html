@@ -869,9 +869,12 @@
     document.getElementById("week-select").addEventListener("change", (event) => {
       selectWeek(event.target.value);
     });
-    document.getElementById("dark-mode-toggle").addEventListener("change", (event) => {
+    const darkModeToggle = document.getElementById("dark-mode-toggle");
+    darkModeToggle.addEventListener("change", (event) => {
       document.documentElement.dataset.theme = event.target.checked ? "dark" : "light";
       saveSettings();
+      settingsPanel.hidden = true;
+      settingsButton.setAttribute("aria-expanded", "false");
     });
     const settingsButton = document.getElementById("settings-button");
     const settingsPanel = document.getElementById("settings-panel");
@@ -879,6 +882,19 @@
       const open = settingsPanel.hidden;
       settingsPanel.hidden = !open;
       settingsButton.setAttribute("aria-expanded", String(open));
+    });
+    document.addEventListener("click", (event) => {
+      if (!settingsPanel.hidden && !event.target.closest(".gear-wrap")) {
+        settingsPanel.hidden = true;
+        settingsButton.setAttribute("aria-expanded", "false");
+      }
+    });
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && !settingsPanel.hidden) {
+        settingsPanel.hidden = true;
+        settingsButton.setAttribute("aria-expanded", "false");
+        settingsButton.focus();
+      }
     });
     document.addEventListener("input", saveProgress);
     document.addEventListener("input", updateNoteIndicators);
